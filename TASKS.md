@@ -24,7 +24,7 @@ desativado com `BETTER_AUTH_ENABLED=true`.
   - [x] Handler `app.all('/api/auth/*')` + CORS credentials + `trustedOrigins`.
   - [x] Frontend `better-auth.client.ts` same-origin (via proxy Vite em dev), botão Google, `callbackURL /home`.
   - [x] Testado: `get-session → null` sem cookie; `sign-in/social → accounts.google.com` com `redirect_uri …/api/auth/callback/google` válido.
-  - [ ] Registrar `http://localhost:3000/api/auth/callback/google` no Google Cloud (passo manual — sem isso dá `redirect_uri_mismatch`).
+  - [x] Registrar `http://localhost:3000/api/auth/callback/google` no Google Cloud e validar o login Google local no navegador (06/12/2026).
 - [ ] **Fase 4: Recursos de Negócio Avançados & Produtividade** (parcial — ver Tarefas 2–4)
 - [ ] **Fase 5: Automação, Testes E2E & Deploy** (parcial — ver Tarefa 5 e Deploy)
 
@@ -91,13 +91,15 @@ desativado com `BETTER_AUTH_ENABLED=true`.
 
 ---
 
-### 🚢 DEPLOY (Render + Netlify) — 🟡 FALTA SÓ PREENCHER VALORES REAIS
-- [x] `render.yaml` com build `npm install && prisma generate && prisma migrate deploy && npm run build` e start `npm start`.
+### 🚢 DEPLOY (Vercel + Render + Neon) — 🟡 FALTA CONFIGURAR E VALIDAR
+- [x] `render.yaml` com build `npm install --include=dev && prisma generate && prisma migrate deploy && npm run build` e start `npm start`.
+- [x] `vercel.json` (build `npm run build:frontend`, output `dist`, rewrite SPA).
+- [x] Banco em Neon (branch `production`, sem expiração) com `DATABASE_URL` pooled + `DATABASE_URL_UNPOOLED` direta.
 - [x] Coleção Insomnia versionada (`insomnia-deliverycontrol.json` + `insomnia/README.md`).
 - [x] Healthcheck não depende de `.data/`; `Database.saveToDisk()` é no-op em produção.
-- [ ] Preencher no painel do Render: `DATABASE_URL` (Internal), `BETTER_AUTH_URL` + `FRONTEND_URL` públicas, `GOOGLE_CLIENT_ID/SECRET`, `BETTER_AUTH_SECRET`, `JWT_SECRET`.
-- [ ] Adicionar redirect `https://SEU_BACKEND.onrender.com/api/auth/callback/google` no Google Cloud + domínio do frontend nas origens.
-- [ ] Rodar uma vez antes do go-live: `prisma migrate deploy` + `npx tsx prisma/migrate-from-json.ts`.
+- [ ] Preencher no painel do Render: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_URL` + `FRONTEND_URL` públicas, `GOOGLE_CLIENT_ID/SECRET` de produção, `BETTER_AUTH_SECRET`, `JWT_SECRET`.
+- [ ] Preencher na Vercel: `VITE_API_URL` + `VITE_GOOGLE_AUTH_ENABLED=true`.
+- [ ] Adicionar redirect `https://SEU_BACKEND.onrender.com/api/auth/callback/google` no Google Cloud (client de produção) + domínio da Vercel nas origens.
 - [ ] Testes E2E com banco real: cadastro/login → funcionário → entrega → gasolina → dashboard → relatório + isolamento A×B.
 
 ---

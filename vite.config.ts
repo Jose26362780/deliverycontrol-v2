@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     root: path.resolve(__dirname, 'frontend'),
+    // Lê o .env da raiz (mesmo arquivo usado pelo backend), inclusive as VITE_*.
+    // Sem isso o Vite procuraria frontend/.env e ignoraria o .env do projeto.
+    envDir: __dirname,
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

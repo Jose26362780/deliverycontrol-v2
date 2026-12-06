@@ -173,14 +173,23 @@ Com Better Auth ativo, a sessão é enviada por cookie. O middleware de autentic
 
 
 
+## 🧑‍💻 Ambiente local (independente da produção)
+
+> Passo a passo atualizado de pendências e deploy: [`PROXIMOS_PASSOS.md`](./PROXIMOS_PASSOS.md).
+
+O local aceita **login por e-mail/senha e login com Google**, usando um
+**banco de desenvolvimento separado** e **credenciais OAuth próprias**. Assim o
+localhost nunca depende das chaves de produção (e vice-versa). O backend só
+registra o provedor Google quando `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`
+existem; `VITE_GOOGLE_AUTH_ENABLED` controla a exibição do botão.
+
 ### Pré-requisitos
 
 - Node.js 20 ou superior.
 - npm.
-- PostgreSQL local ou uma URL de PostgreSQL acessível.
-- Credenciais OAuth do Google para habilitar o login social.
+- Um PostgreSQL **só de desenvolvimento**: [Neon](https://neon.tech) (gratuito e sem expiração) ou Supabase.
 
-### Instalação
+### 1. Instalação
 
 ```bash
 git clone https://github.com/Jose26362780/deliverycontrol-v2.git
@@ -188,35 +197,68 @@ cd deliverycontrol-v2
 npm install
 ```
 
-Copie `.env.example` para `.env` e preencha pelo menos:
+### 2. Configurar o `.env`
+
+Copie `.env.example` para `.env` na raiz e preencha:
 
 ```env
 PORT=3000
 NODE_ENV=development
 FRONTEND_URL=http://localhost:5173
-VITE_API_URL=http://localhost:3000
-DATABASE_URL="postgresql://usuario:senha@localhost:5432/deliverycontrol_db"
+DATABASE_URL="postgresql://usuario:senha@ep-xxxx.us-east-2.aws.neon.tech/neondb?sslmode=require"
 BETTER_AUTH_ENABLED=true
 BETTER_AUTH_SECRET="use-uma-chave-com-pelo-menos-32-caracteres"
 BETTER_AUTH_URL=http://localhost:3000
-GOOGLE_CLIENT_ID="seu-client-id.apps.googleusercontent.com"
-GOOGLE_CLIENT_SECRET="seu-client-secret"
+VITE_GOOGLE_AUTH_ENABLED=true
+GOOGLE_CLIENT_ID="<client-id-do-projeto-LOCAL>.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="<client-secret-do-projeto-LOCAL>"
+JWT_SECRET="outra-chave-aleatoria"
 ```
 
-Gere o client Prisma e aplique as migrações:
+> No local **não** defina `VITE_API_URL`: o Vite já encaminha `/api` para
+> `http://localhost:3000` (mesma origem, sem problema de cookie).
+
+### 2.1. Client OAuth do Google para o localhost
+
+No Google Cloud Console crie um **OAuth Client separado** do de produção
+(nome sugerido: `DeliveryControl Local`):
+
+- **Origens JavaScript autorizadas**: `http://localhost:5173` e `http://localhost:3000`
+- **URI de redirecionamento autorizado**: `http://localhost:3000/api/auth/callback/google`
+- Cole o `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` **desse client** no `.env` local.
+
+O client de produção deve ter apenas a URL da Vercel nas origens e
+`https://SUA-API.onrender.com/api/auth/callback/google` como redirect.
+
+### 3. Preparar o banco
 
 ```bash
 npm run db:generate
-npm run db:migrate
+npm run db:deploy     # aplica as migrações no banco de desenvolvimento
+npm run db:seed       # opcional: cria demo@deliverycontrol.com / senha123
 ```
 
-Inicie frontend e backend juntos:
+### 4. Rodar
 
 ```bash
 npm run dev
 ```
 
-Acesse `http://localhost:5173`. A API estará em `http://localhost:3000` e o Vite encaminhará `/api` para o backend.
+Acesse `http://localhost:5173`. A API fica em `http://localhost:3000`.
+Você também pode criar sua própria conta em "Regístrate gratuitamente".
+
+### Erro `EADDRINUSE` na porta 3000
+
+Significa que **outra instância já está usando a porta**. Feche a outra janela
+do `npm run dev` ou encerre o processo:
+
+```powershell
+# PowerShell (Windows)
+Get-NetTCPConnection -LocalPort 3000 -State Listen | Select-Object OwningProcess
+Stop-Process -Id <PID> -Force
+```
+
+Alternativa: `npx kill-port 3000`. Rode apenas **uma** instância do backend por vez.
 
 ## 📜 Scripts disponíveis
 
@@ -233,20 +275,76 @@ Acesse `http://localhost:5173`. A API estará em `http://localhost:3000` e o Vit
 | `npm run db:migrate` | Executa migrações em desenvolvimento. |
 | `npm run db:deploy` | Aplica migrações em produção. |
 
-## ☁️ Deploy
+## ☁️ Produção (Vercel + Render)
 
-O projeto possui duas estratégias:
+### Por que a produção caiu?
 
-- **Netlify**: publica somente o frontend com `npm run build:frontend`, servindo `dist` e mantendo o fallback SPA.
-- **Render**: executa o backend Node.js e o PostgreSQL. O `render.yaml` configura geração do Prisma Client, migrações e build de produção.
+O `render.yaml` antigo criava um **Render Postgres Free**, que **expira 30 dias
+após a criação** e é apagado 14 dias depois. A Vercel (frontend) não expira —
+quem parou foi a API/banco do Render.
 
-No deploy separado, configure `VITE_API_URL` no frontend, `FRONTEND_URL` no backend e os mesmos domínios autorizados no Google Cloud Console. O callback OAuth deve apontar para:
+### Variáveis por ambiente
 
-```text
-https://seu-backend/api/auth/callback/google
+| Variável | Local | Produção |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Neon branch **dev** (pooled) | Neon branch **production** (pooled) |
+| `DATABASE_URL_UNPOOLED` | Neon branch **dev** (direta) | Neon branch **production** (direta) |
+| `BETTER_AUTH_URL` | `http://localhost:3000` | `https://SUA-API.onrender.com` |
+| `FRONTEND_URL` | `http://localhost:5173` | `https://SEU-FRONTEND.vercel.app` |
+| `VITE_API_URL` | *(não definir)* | `https://SUA-API.onrender.com` |
+| `VITE_GOOGLE_AUTH_ENABLED` | `true` | `true` |
+| `GOOGLE_CLIENT_ID/SECRET` | **client OAuth de localhost** | **client OAuth de produção** |
+
+Use **segredos, bancos e clients OAuth diferentes** em cada ambiente.
+
+### 1. Banco de produção (Neon)
+
+O projeto Neon já está linkado (`neon.ts` + `.neon`). A branch **production**
+é a de produção e a **dev** é a do localhost. As duas não expiram.
+
+A URL pooled (`-pooler`) é usada pela aplicação; a direta (sem `-pooler`) é
+usada pelas migrações do Prisma. O arquivo `.env.production` guarda as duas
+(é ignorado pelo Git) — copie esses valores para o Render.
+
+### 2. Render (API)
+
+Crie o Web Service a partir do repositório — o `render.yaml` já está ajustado
+para banco externo. No painel **Environment**, defina:
+
+```env
+NODE_ENV=production
+DATABASE_URL=<connection string POOLED de produção>
+DATABASE_URL_UNPOOLED=<connection string DIRETA de produção>
+BETTER_AUTH_ENABLED=true
+BETTER_AUTH_SECRET=<32+ caracteres, diferente do local>
+BETTER_AUTH_URL=https://SUA-API.onrender.com
+FRONTEND_URL=https://SEU-FRONTEND.vercel.app
+GOOGLE_CLIENT_ID=<client id de produção>
+GOOGLE_CLIENT_SECRET=<client secret de produção>
 ```
 
-Também é possível executar como serviço único:
+Depois do deploy, `https://SUA-API.onrender.com/api/health` deve retornar
+`status: "ok"` e `database: "connected"`.
+> No plano Free o serviço hiberna após 15 min sem uso (~1 min para acordar).
+> Como o banco agora é externo, ele **não expira**.
+
+### 3. Vercel (frontend)
+
+O `vercel.json` já define o build e o fallback SPA. Configure no projeto:
+
+- **Build Command**: `npm run build:frontend`
+- **Output Directory**: `dist`
+- **Environment Variable**: `VITE_API_URL=https://SUA-API.onrender.com`
+- **Environment Variable (opcional)**: `VITE_GOOGLE_AUTH_ENABLED=true`
+
+### 4. Google Cloud Console
+
+Em "APIs e serviços" > "Credenciais" > seu OAuth Client:
+
+- **Origens JavaScript autorizadas**: `https://SEU-FRONTEND.vercel.app`
+- **URIs de redirecionamento autorizados**: `https://SUA-API.onrender.com/api/auth/callback/google`
+
+### Deploy em servidor único (alternativa)
 
 ```bash
 npm run build

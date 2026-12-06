@@ -16,9 +16,27 @@ import { analyticsRoutes } from './server/modules/analytics/analytics.routes';
 import { reportRoutes } from './server/modules/reports/reports.routes';
 import { settingsRoutes } from './server/modules/settings/settings.routes';
 
+function assertAuthConfig() {
+  if (!config.betterAuth.enabled) return;
+
+  const missing: string[] = [];
+  if (!config.databaseUrl) missing.push('DATABASE_URL');
+  if (!config.betterAuth.secret || config.betterAuth.secret.length < 32) {
+    missing.push('BETTER_AUTH_SECRET (mínimo de 32 caracteres)');
+  }
+
+  if (missing.length > 0) {
+    throw new Error(
+      `Configuração do Better Auth incompleta. Defina no .env: ${missing.join(', ')}. ` +
+        'Veja o README (seção "Ambientes separados: local x produção").',
+    );
+  }
+}
+
 async function startServer() {
   const app = express();
   const PORT = config.port;
+  assertAuthConfig();
   const betterAuthHandler = config.betterAuth.enabled
     ? (await import('better-auth/node')).toNodeHandler((await import('./server/auth/better-auth')).betterAuth)
     : null;
@@ -76,6 +94,8 @@ async function startServer() {
       app: 'DeliveryControl',
       database: databaseStatus,
       authProvider: config.betterAuth.enabled ? 'better-auth' : 'jwt',
+      // Diagnóstico: informa se o Google está configurado (não expõe o client id).
+      googleAuth: Boolean(config.google?.clientId && config.google?.clientSecret),
       timestamp: new Date().toISOString(),
     });
   });
@@ -121,8 +141,21 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`[DeliveryControl] Servidor rodando na porta ${PORT}`);
+  });
+
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `[DeliveryControl] A porta ${PORT} já está em uso. ` +
+          'Feche a outra instância do backend (ou rode "npx kill-port ' +
+          `${PORT}") e tente novamente.`,
+      );
+      process.exit(1);
+    }
+
+    throw err;
   });
 }
 

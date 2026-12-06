@@ -19,6 +19,12 @@ if (!secret || secret.length < 32) {
 
 const isSecureContext = (process.env.BETTER_AUTH_URL || '').startsWith('https://');
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+// Google é OPCIONAL: o login por e-mail/senha funciona sem ele.
+// Assim o ambiente local não depende das credenciais de produção.
+const googleEnabled = Boolean(googleClientId && googleClientSecret);
+
 // FRONTEND_URL pode conter várias origens separadas por vírgula.
 const frontendOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
   .split(',')
@@ -51,12 +57,14 @@ export const betterAuth = createBetterAuth({
       },
     },
   },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-    },
-  },
+  socialProviders: googleEnabled
+    ? {
+        google: {
+          clientId: googleClientId as string,
+          clientSecret: googleClientSecret as string,
+        },
+      }
+    : {},
   session: {
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,

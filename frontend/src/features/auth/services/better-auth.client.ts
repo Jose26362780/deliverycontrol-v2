@@ -13,3 +13,10 @@ export const betterAuthClient = createAuthClient({
     credentials: 'include',
   },
 });
+
+/**
+ * Controla o botão "Continuar com Google".
+ * Local e produção usam clients OAuth separados, mas ambos podem ter o botão.
+ * Defina VITE_GOOGLE_AUTH_ENABLED=false em um ambiente sem credenciais Google.
+ */
+export const isGoogleAuthEnabled = import.meta.env.VITE_GOOGLE_AUTH_ENABLED !== 'false';
