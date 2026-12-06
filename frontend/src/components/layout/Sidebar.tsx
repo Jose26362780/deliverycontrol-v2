@@ -8,10 +8,10 @@ import {
   Truck,
   ChevronRight,
   LogOut,
-  User as UserIcon,
   X,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { AvatarUsuario } from './AvatarUsuario';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 
 interface SidebarProps {
@@ -121,9 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* User Footer Profile & Logout */}
         <div className="p-4 border-t border-slate-800/80 bg-[#0B1120] space-y-3 shrink-0 max-md:p-3 max-md:space-y-2">
           <div className="flex items-center gap-3 px-2 py-1.5 max-md:py-1">
-            <div className="w-8 h-8 rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center shrink-0 border border-lime-400/30">
-              <UserIcon className="w-4 h-4" />
-            </div>
+            <AvatarUsuario src={user?.image} name={user?.name} fallback="icon" className="w-8 h-8" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-white truncate leading-tight">
                 {user?.name || 'Administrador'}

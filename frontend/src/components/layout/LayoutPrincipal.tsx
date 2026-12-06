@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BarraLateral } from './BarraLateral';
+import { AvatarUsuario } from './AvatarUsuario';
 import { Rodape } from '../../app/shared/components/rodape/rodape.componente';
 import { Menu } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
@@ -44,9 +45,12 @@ export const LayoutPrincipal: React.FC<PropriedadesLayoutPrincipal> = ({
             <span className="font-bold text-white text-base">DeliveryControl</span>
           </div>
 
-          <div className="w-7 h-7 rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center font-bold text-xs border border-lime-400/30">
-            {user?.name?.charAt(0) || 'A'}
-          </div>
+          <AvatarUsuario
+            src={user?.image}
+            name={user?.name}
+            fallback="initial"
+            className="w-7 h-7 text-xs font-bold"
+          />
         </header>
 
         {/* Área de conteúdo rolável com preenchimento responsivo e sem excesso de margem */}

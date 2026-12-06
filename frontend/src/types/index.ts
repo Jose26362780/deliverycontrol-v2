@@ -2,6 +2,8 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  /** Foto da conta (ex.: Google). Null/undefined para login por e-mail/senha. */
+  image?: string | null;
   role?: string;
   createdAt: string;
 }

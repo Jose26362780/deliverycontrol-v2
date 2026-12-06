@@ -62,6 +62,9 @@ export const betterAuth = createBetterAuth({
         google: {
           clientId: googleClientId as string,
           clientSecret: googleClientSecret as string,
+          // A cada login Google, atualiza nome/foto (users.image) a partir do
+          // perfil Google — a foto mostrada na app mantém-se atual e permanente.
+          overrideUserInfoOnSignIn: true,
         },
       }
     : {},

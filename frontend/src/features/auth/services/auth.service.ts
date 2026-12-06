@@ -6,6 +6,7 @@ function toAppUser(user: {
   id: string;
   name: string;
   email?: string;
+  image?: string | null;
   createdAt: Date | string;
 }): User {
   if (!user.email) {
@@ -16,6 +17,8 @@ function toAppUser(user: {
     id: user.id,
     name: user.name,
     email: user.email,
+    // Foto da conta Google (users.image, populado pelo Better Auth no login social).
+    image: user.image ?? null,
     createdAt: new Date(user.createdAt).toISOString(),
   };
 }
