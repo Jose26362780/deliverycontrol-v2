@@ -43,9 +43,6 @@ async function startServer() {
 
   // Middlewares
   app.disable('x-powered-by');
-  // Atrás do proxy do Render (e do proxy /api do Netlify): usar o IP/host
-  // reais do X-Forwarded-* em vez do IP do proxy (rate-limit e logs).
-  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({
     origin: (origin, callback) => {

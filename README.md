@@ -187,7 +187,7 @@ Configure no ambiente do serviço:
 | `DATABASE_URL_UNPOOLED`                     | URL direta, usada nas migrações                       |
 | `BETTER_AUTH_ENABLED`                       | `true`                                                |
 | `BETTER_AUTH_SECRET`                        | Segredo de produção com pelo menos 32 caracteres      |
-| `BETTER_AUTH_URL`                           | URL pública do **frontend** (Netlify) — o callback do Google passa pelo proxy `/api` do Netlify, mantendo os cookies first-party no Safari/iOS |
+| `BETTER_AUTH_URL`                           | URL pública da API                                    |
 | `FRONTEND_URL`                              | Origem do frontend publicado                          |
 | `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` | Client OAuth de produção                              |
 | `JWT_SECRET`                                | Segredo aleatório para compatibilidade com JWT legado |
@@ -196,12 +196,12 @@ O build do serviço aplica as migrações e compila o backend. O healthcheck do 
 
 ### Frontend no Netlify
 
-`netlify.toml` define `npm run build:frontend`, publica `dist`, configura o fallback da SPA e faz **proxy de `/api/*` para a API no Render** (mesma origem). Isto é obrigatório para o iOS/Safari: com origens diferentes, o ITP bloqueia os cookies de terceiros e a sessão perde-se após a autenticação. Por isso **não defina `VITE_API_URL`** no Netlify (o bundle usa `/api` relativo) e configure `VITE_GOOGLE_AUTH_ENABLED=true` se o OAuth estiver habilitado. Como as variáveis `VITE_*` são incluídas no bundle, faça um novo build após alterá-las. Se a URL pública do serviço Render for outra, ajuste o destino do proxy em `netlify.toml`.
+`netlify.toml` define `npm run build:frontend`, publica `dist` e configura o fallback da SPA. Configure `VITE_API_URL` com a URL pública da API e `VITE_GOOGLE_AUTH_ENABLED=true` se o OAuth estiver habilitado. Como as variáveis `VITE_*` são incluídas no bundle, faça um novo build após alterá-las.
 
-No Google Cloud Console, registre a origem do frontend publicado e o callback **através do proxy do Netlify**:
+No Google Cloud Console, registre a origem do frontend publicado e o callback:
 
 ```text
-https://SEU-SITE.netlify.app/api/auth/callback/google
+https://SUA-API/api/auth/callback/google
 ```
 
 Use valores diferentes para banco, segredo Better Auth e OAuth entre desenvolvimento e produção. A URL de produção e a URL callback devem corresponder exatamente às cadastradas no provedor Google.
