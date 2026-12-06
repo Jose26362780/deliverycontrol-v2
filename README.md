@@ -107,17 +107,17 @@ Os percentuais de veículo e entregadores são configuráveis. O schema Prisma d
 
 As rotas da aplicação usam o prefixo `/api`. Endpoints de negócio exigem autenticação.
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| `GET` | `/api/health` | Estado da API, conexão com o banco e configuração do Google |
-| `ALL` | `/api/auth/*` | Better Auth: sessão, e-mail/senha e OAuth |
-| `GET`, `POST`, `PUT`, `DELETE` | `/api/employees`, `/api/employees/:id` | Listar, criar, consultar, atualizar e remover funcionários |
-| `GET`, `POST`, `PUT`, `DELETE` | `/api/deliveries`, `/api/deliveries/:id` | Consultar, registrar, atualizar e remover entregas |
-| `GET`, `POST`, `PUT`, `DELETE` | `/api/gasoline`, `/api/gasoline/:id` | Consultar e manter despesas com combustível |
-| `GET` | `/api/dashboard`, `/api/dashboard/weekly`, `/api/dashboard/monthly` | Indicadores do dashboard |
-| `GET` | `/api/analytics/revenue`, `/api/analytics/deliveries`, `/api/analytics/gasoline`, `/api/analytics/distribution` | Consultas analíticas |
-| `GET` | `/api/reports/financial`, `/api/reports/weekly`, `/api/reports/monthly`, `/api/reports/pdf`, `/api/reports/monthly/pdf` | Relatórios financeiros |
-| `GET`, `PUT` | `/api/settings/split` | Consultar e atualizar percentuais de divisão |
+| Método                         | Endpoint                                                                                                                | Descrição                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `GET`                          | `/api/health`                                                                                                           | Estado da API, conexão com o banco e configuração do Google |
+| `ALL`                          | `/api/auth/*`                                                                                                           | Better Auth: sessão, e-mail/senha e OAuth                   |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/employees`, `/api/employees/:id`                                                                                  | Listar, criar, consultar, atualizar e remover funcionários  |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/deliveries`, `/api/deliveries/:id`                                                                                | Consultar, registrar, atualizar e remover entregas          |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/gasoline`, `/api/gasoline/:id`                                                                                    | Consultar e manter despesas com combustível                 |
+| `GET`                          | `/api/dashboard`, `/api/dashboard/weekly`, `/api/dashboard/monthly`                                                     | Indicadores do dashboard                                    |
+| `GET`                          | `/api/analytics/revenue`, `/api/analytics/deliveries`, `/api/analytics/gasoline`, `/api/analytics/distribution`         | Consultas analíticas                                        |
+| `GET`                          | `/api/reports/financial`, `/api/reports/weekly`, `/api/reports/monthly`, `/api/reports/pdf`, `/api/reports/monthly/pdf` | Relatórios financeiros                                      |
+| `GET`, `PUT`                   | `/api/settings/split`                                                                                                   | Consultar e atualizar percentuais de divisão                |
 
 Com Better Auth desativado, o backend monta também as rotas legadas `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout` e `GET /api/auth/me`.
 
@@ -180,17 +180,17 @@ A configuração versionada deste repositório publica o frontend no Netlify e a
 
 Configure no ambiente do serviço:
 
-| Variável | Valor |
-|---|---|
-| `NODE_ENV` | `production` |
-| `DATABASE_URL` | URL pooled do banco de produção |
-| `DATABASE_URL_UNPOOLED` | URL direta, usada nas migrações |
-| `BETTER_AUTH_ENABLED` | `true` |
-| `BETTER_AUTH_SECRET` | Segredo de produção com pelo menos 32 caracteres |
-| `BETTER_AUTH_URL` | URL pública da API |
-| `FRONTEND_URL` | Origem do frontend publicado |
-| `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` | Client OAuth de produção |
-| `JWT_SECRET` | Segredo aleatório para compatibilidade com JWT legado |
+| Variável                                    | Valor                                                 |
+| ------------------------------------------- | ----------------------------------------------------- |
+| `NODE_ENV`                                  | `production`                                          |
+| `DATABASE_URL`                              | URL pooled do banco de produção                       |
+| `DATABASE_URL_UNPOOLED`                     | URL direta, usada nas migrações                       |
+| `BETTER_AUTH_ENABLED`                       | `true`                                                |
+| `BETTER_AUTH_SECRET`                        | Segredo de produção com pelo menos 32 caracteres      |
+| `BETTER_AUTH_URL`                           | URL pública da API                                    |
+| `FRONTEND_URL`                              | Origem do frontend publicado                          |
+| `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` | Client OAuth de produção                              |
+| `JWT_SECRET`                                | Segredo aleatório para compatibilidade com JWT legado |
 
 O build do serviço aplica as migrações e compila o backend. O healthcheck do Render usa `/api/health`.
 
@@ -208,19 +208,19 @@ Use valores diferentes para banco, segredo Better Auth e OAuth entre desenvolvim
 
 ## Scripts
 
-| Comando | Descrição |
-|---|---|
-| `npm run dev` | Inicia frontend e backend em paralelo |
-| `npm run dev:backend` | Inicia somente a API |
-| `npm run dev:frontend` | Inicia somente o Vite |
-| `npm run build` | Gera Prisma Client, compila o frontend e empacota o backend |
-| `npm run build:frontend` | Compila somente o frontend |
-| `npm start` | Inicia o backend empacotado |
-| `npm run lint` | Executa a verificação de tipos TypeScript |
-| `npm run db:generate` | Gera o Prisma Client |
-| `npm run db:migrate` | Executa migrações em desenvolvimento |
-| `npm run db:deploy` | Aplica migrações existentes |
-| `npm run db:seed` | Insere dados de demonstração |
+| Comando                  | Descrição                                                   |
+| ------------------------ | ----------------------------------------------------------- |
+| `npm run dev`            | Inicia frontend e backend em paralelo                       |
+| `npm run dev:backend`    | Inicia somente a API                                        |
+| `npm run dev:frontend`   | Inicia somente o Vite                                       |
+| `npm run build`          | Gera Prisma Client, compila o frontend e empacota o backend |
+| `npm run build:frontend` | Compila somente o frontend                                  |
+| `npm start`              | Inicia o backend empacotado                                 |
+| `npm run lint`           | Executa a verificação de tipos TypeScript                   |
+| `npm run db:generate`    | Gera o Prisma Client                                        |
+| `npm run db:migrate`     | Executa migrações em desenvolvimento                        |
+| `npm run db:deploy`      | Aplica migrações existentes                                 |
+| `npm run db:seed`        | Insere dados de demonstração                                |
 
 ## Testes
 
@@ -230,7 +230,6 @@ Há verificações das regras financeiras em `backend/server/modules/finance/fin
 
 - [Regras e especificações do backend](antigravity/spec-kit/BACKEND_SPEC_KIT.md)
 - [Especificação do projeto](antigravity/spec-kit/SPEC_KIT.md)
-- [Tarefas do projeto](TASKS.md)
 - [Coleção Insomnia](insomnia-deliverycontrol.json)
 - [Guia da pasta Insomnia](insomnia/README.md)
 
