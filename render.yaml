@@ -33,7 +33,7 @@ services:
       # URL pública DESTA API, ex.: https://deliverycontrol-api.onrender.com
       - key: BETTER_AUTH_URL
         sync: false
-      # URL pública do frontend na Vercel, ex.: https://deliverycontrol-v2.vercel.app
+      # URL pública do frontend no Netlify, ex.: https://deliverycontrol-v2.netlify.app
       # Pode ter mais de uma separada por vírgula.
       - key: FRONTEND_URL
         sync: false

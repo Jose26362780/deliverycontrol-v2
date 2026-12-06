@@ -227,7 +227,7 @@ No Google Cloud Console crie um **OAuth Client separado** do de produção
 - **URI de redirecionamento autorizado**: `http://localhost:3000/api/auth/callback/google`
 - Cole o `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` **desse client** no `.env` local.
 
-O client de produção deve ter apenas a URL da Vercel nas origens e
+O client de produção deve ter apenas a URL do Netlify nas origens e
 `https://SUA-API.onrender.com/api/auth/callback/google` como redirect.
 
 ### 3. Preparar o banco
@@ -275,12 +275,12 @@ Alternativa: `npx kill-port 3000`. Rode apenas **uma** instância do backend por
 | `npm run db:migrate` | Executa migrações em desenvolvimento. |
 | `npm run db:deploy` | Aplica migrações em produção. |
 
-## ☁️ Produção (Vercel + Render)
+## ☁️ Produção (Netlify + Render)
 
 ### Por que a produção caiu?
 
 O `render.yaml` antigo criava um **Render Postgres Free**, que **expira 30 dias
-após a criação** e é apagado 14 dias depois. A Vercel (frontend) não expira —
+após a criação** e é apagado 14 dias depois. O Netlify (frontend) não expira —
 quem parou foi a API/banco do Render.
 
 ### Variáveis por ambiente
@@ -290,7 +290,7 @@ quem parou foi a API/banco do Render.
 | `DATABASE_URL` | Neon branch **dev** (pooled) | Neon branch **production** (pooled) |
 | `DATABASE_URL_UNPOOLED` | Neon branch **dev** (direta) | Neon branch **production** (direta) |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | `https://SUA-API.onrender.com` |
-| `FRONTEND_URL` | `http://localhost:5173` | `https://SEU-FRONTEND.vercel.app` |
+| `FRONTEND_URL` | `http://localhost:5173` | `https://SEU-FRONTEND.netlify.app` |
 | `VITE_API_URL` | *(não definir)* | `https://SUA-API.onrender.com` |
 | `VITE_GOOGLE_AUTH_ENABLED` | `true` | `true` |
 | `GOOGLE_CLIENT_ID/SECRET` | **client OAuth de localhost** | **client OAuth de produção** |
@@ -318,7 +318,7 @@ DATABASE_URL_UNPOOLED=<connection string DIRETA de produção>
 BETTER_AUTH_ENABLED=true
 BETTER_AUTH_SECRET=<32+ caracteres, diferente do local>
 BETTER_AUTH_URL=https://SUA-API.onrender.com
-FRONTEND_URL=https://SEU-FRONTEND.vercel.app
+FRONTEND_URL=https://SEU-FRONTEND.netlify.app
 GOOGLE_CLIENT_ID=<client id de produção>
 GOOGLE_CLIENT_SECRET=<client secret de produção>
 ```
@@ -328,20 +328,24 @@ Depois do deploy, `https://SUA-API.onrender.com/api/health` deve retornar
 > No plano Free o serviço hiberna após 15 min sem uso (~1 min para acordar).
 > Como o banco agora é externo, ele **não expira**.
 
-### 3. Vercel (frontend)
+### 3. Netlify (frontend)
 
-O `vercel.json` já define o build e o fallback SPA. Configure no projeto:
+O `netlify.toml` já define o build e o fallback SPA. Configure no painel do site
+(**Site configuration → Environment variables**):
 
-- **Build Command**: `npm run build:frontend`
-- **Output Directory**: `dist`
+- **Build Command**: `npm run build:frontend` (já no `netlify.toml`)
+- **Publish Directory**: `dist` (já no `netlify.toml`)
 - **Environment Variable**: `VITE_API_URL=https://SUA-API.onrender.com`
 - **Environment Variable (opcional)**: `VITE_GOOGLE_AUTH_ENABLED=true`
+
+Depois de salvar, refaça o deploy (**Deploys → Trigger deploy → Clear cache and deploy site**),
+porque variáveis `VITE_*` são embutidas em tempo de build.
 
 ### 4. Google Cloud Console
 
 Em "APIs e serviços" > "Credenciais" > seu OAuth Client:
 
-- **Origens JavaScript autorizadas**: `https://SEU-FRONTEND.vercel.app`
+- **Origens JavaScript autorizadas**: `https://SEU-FRONTEND.netlify.app`
 - **URIs de redirecionamento autorizados**: `https://SUA-API.onrender.com/api/auth/callback/google`
 
 ### Deploy em servidor único (alternativa)

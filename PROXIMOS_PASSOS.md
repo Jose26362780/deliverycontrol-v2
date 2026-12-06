@@ -1,7 +1,7 @@
 # Próximos passos e pendências — DeliveryControl
 
 > Atualizado em 06/12/2026. Este arquivo cobre o **fechamento do ambiente local**
-> e o caminho até a **produção estável (Vercel + Render + Neon)**.
+> e o caminho até a **produção estável (Netlify + Render + Neon)**.
 > Para o roadmap de produto, veja `TASKS.md`.
 >
 > ✅ **Ambiente local concluído em 06/12/2026**: login com Google funcionando
@@ -129,7 +129,7 @@ npx --yes neon@latest psql dev -c "SELECT 1" # consulta rápida
 
 ---
 
-## 3. Produção (Vercel + Render + Neon)
+## 3. Produção (Netlify + Render + Neon)
 
 ### 3.1 Banco
 
@@ -156,33 +156,35 @@ Variáveis no painel do Render:
 | `DATABASE_URL_UNPOOLED` | direta da branch `production` |
 | `BETTER_AUTH_ENABLED` | `true` |
 | `BETTER_AUTH_URL` | `https://SUA-API.onrender.com` |
-| `FRONTEND_URL` | `https://SEU-FRONTEND.vercel.app` |
+| `FRONTEND_URL` | `https://SEU-FRONTEND.netlify.app` |
 | `BETTER_AUTH_SECRET` | segredo próprio de produção (≥ 32 chars) |
 | `JWT_SECRET` | segredo próprio de produção |
 | `GOOGLE_CLIENT_ID` | client OAuth **de produção** |
 | `GOOGLE_CLIENT_SECRET` | client OAuth **de produção** |
 
-### 3.3 Vercel (frontend)
+### 3.3 Netlify (frontend)
 
-- `vercel.json` já define build `npm run build:frontend`, output `dist` e rewrite SPA.
-- Variáveis:
+- `netlify.toml` já define build `npm run build:frontend`, publish `dist` e fallback SPA.
+- Variáveis (no painel do Netlify, em **Site configuration → Environment variables**):
 
 | Variável | Valor |
 | :--- | :--- |
 | `VITE_API_URL` | `https://SUA-API.onrender.com` |
 | `VITE_GOOGLE_AUTH_ENABLED` | `true` |
 
+> Variáveis `VITE_*` entram no bundle em tempo de build: depois de alterá-las é
+> preciso **refazer o deploy** (Deploys → Trigger deploy → Clear cache and deploy site).
 > `VITE_API_URL` **não** deve existir no local (o proxy do Vite cuida disso).
 
 ### 3.4 Google OAuth de produção (client separado)
 
-- Authorized JavaScript origins: `https://SEU-FRONTEND.vercel.app`
+- Authorized JavaScript origins: `https://SEU-FRONTEND.netlify.app`
 - Authorized redirect URI: `https://SUA-API.onrender.com/api/auth/callback/google`
 
 ### 3.5 Aceite de produção
 
 - [ ] `GET https://SUA-API.onrender.com/api/health` → `database: connected`, `googleAuth: true`
-- [ ] Login Google no domínio da Vercel funciona (sem `state_mismatch`)
+- [ ] Login Google no domínio do Netlify funciona (sem `state_mismatch`)
 - [ ] Cadastro e-mail/senha funciona
 - [ ] SPA recarrega em rotas profundas (rewrite ok)
 - [ ] Nenhum segredo aparece no console do navegador nem no bundle
@@ -195,14 +197,11 @@ Variáveis no painel do Render:
       Funciona, mas em versões futuras muda. Opcional: usar
       `sslmode=verify-full` (mantém comportamento) ou `uselibpqcompat=true&sslmode=require`.
 - [ ] **`.env.backup-local`** contém segredos gerados antigos; pode apagar se não precisar.
-- [ ] **Arquivos novos não commitados**: `.agents/`, `skills-lock.json`, `opencode.jsonc`,
-      `neon.ts`, `vercel.json`. Decidir o que versionar (os três primeiros são do setup
-      de skills/MCP; `neon.ts` e `vercel.json` são úteis no repo).
+- [x] **Setup versionado**: `.agents/`, `skills-lock.json`, `opencode.jsonc`, `neon.ts`
+      e a documentação foram commitados. O `vercel.json` foi removido (frontend é Netlify).
 - [ ] **Testes E2E** com banco real: cadastro/login → funcionário → entrega → gasolina →
       dashboard → relatório, incluindo isolamento entre usuários.
 - [ ] **Remover o JWT legado** quando ninguém mais depender de `BETTER_AUTH_ENABLED=false`.
-- [ ] **`TASKS.md`** ainda fala em Netlify no bloco de deploy; atualizar para Vercel
-      quando a produção estiver fechada.
 
 ---
 
@@ -212,7 +211,7 @@ Variáveis no painel do Render:
 - [x] Nenhum segredo em arquivo versionado, no frontend ou no `dist/`.
 - [x] Nenhum segredo real no histórico do Git (só placeholders).
 - [ ] Segredos de local e produção **diferentes** (`BETTER_AUTH_SECRET`, `JWT_SECRET`, OAuth).
-- [ ] Segredos só em `.env` local e no painel do Render/Vercel (`sync: false`).
+- [ ] Segredos só em `.env` local e no painel do Render/Netlify (`sync: false`).
 - [ ] Nunca usar prefixo `VITE_` em `DATABASE_URL`, `*_SECRET` ou `GOOGLE_CLIENT_SECRET`.
 - [ ] Se algum secret vazar: rotacionar no Google Cloud / Neon e atualizar o ambiente.
 
@@ -237,6 +236,6 @@ Variáveis no painel do Render:
 1. ~~Criar OAuth local → preencher `.env` → validar checklist da seção 1.3.~~ ✅ concluído
 2. Commitar o setup que fizer sentido (seção 4).
 3. Configurar Render (variáveis + blueprint) e rodar o primeiro deploy.
-4. Configurar Vercel (`VITE_API_URL`).
+4. Configurar Netlify (`VITE_API_URL`) e refazer o deploy.
 5. Criar OAuth de produção e validar o aceite da seção 3.5.
 6. Rodar os testes E2E e atualizar `TASKS.md`.

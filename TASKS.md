@@ -91,15 +91,16 @@ desativado com `BETTER_AUTH_ENABLED=true`.
 
 ---
 
-### 🚢 DEPLOY (Vercel + Render + Neon) — 🟡 FALTA CONFIGURAR E VALIDAR
+### 🚢 DEPLOY (Netlify + Render + Neon) — 🟡 EM VALIDAÇÃO
 - [x] `render.yaml` com build `npm install --include=dev && prisma generate && prisma migrate deploy && npm run build` e start `npm start`.
-- [x] `vercel.json` (build `npm run build:frontend`, output `dist`, rewrite SPA).
+- [x] `netlify.toml` (build `npm run build:frontend`, publish `dist`, fallback SPA).
 - [x] Banco em Neon (branch `production`, sem expiração) com `DATABASE_URL` pooled + `DATABASE_URL_UNPOOLED` direta.
 - [x] Coleção Insomnia versionada (`insomnia-deliverycontrol.json` + `insomnia/README.md`).
 - [x] Healthcheck não depende de `.data/`; `Database.saveToDisk()` é no-op em produção.
-- [ ] Preencher no painel do Render: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_URL` + `FRONTEND_URL` públicas, `GOOGLE_CLIENT_ID/SECRET` de produção, `BETTER_AUTH_SECRET`, `JWT_SECRET`.
-- [ ] Preencher na Vercel: `VITE_API_URL` + `VITE_GOOGLE_AUTH_ENABLED=true`.
-- [ ] Adicionar redirect `https://SEU_BACKEND.onrender.com/api/auth/callback/google` no Google Cloud (client de produção) + domínio da Vercel nas origens.
+- [x] Deploy do Render concluído (`/api/health` → `database: connected`; migrações aplicadas na branch `production`).
+- [ ] Preencher no painel do Render: `BETTER_AUTH_URL` = URL pública da API, `FRONTEND_URL` = URL do Netlify, `GOOGLE_CLIENT_ID/SECRET` de produção.
+- [ ] Preencher no Netlify: `VITE_API_URL` + `VITE_GOOGLE_AUTH_ENABLED=true` e refazer o deploy.
+- [ ] Adicionar redirect `https://SUA-API.onrender.com/api/auth/callback/google` no Google Cloud (client de produção) + domínio do Netlify nas origens.
 - [ ] Testes E2E com banco real: cadastro/login → funcionário → entrega → gasolina → dashboard → relatório + isolamento A×B.
 
 ---
