@@ -70,13 +70,47 @@ export class AuthService {
   }
 
   public static async getSession(): Promise<User | null> {
-    const result = await betterAuthClient.getSession({ query: {} });
+    // Timeout + retry: no iOS/Safari (e com o Render a acordar do free tier)
+    // um único fetch pode pendurar e deixar a app presa em
+    // "Carregando DeliveryControl..." para sempre. Cada tentativa tem limite;
+    // sem sessão (null) não repete — só erros/timeouts voltam a tentar.
+    const TIMEOUT_MS = 20_000;
+    let ultimoErro: unknown = null;
 
-    if (result.error) {
-      throw new Error(result.error.message || 'Não foi possível recuperar a sessão');
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      let result;
+      try {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const limite = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Tempo limite ao recuperar a sessão')), TIMEOUT_MS);
+        });
+        try {
+          result = await Promise.race([betterAuthClient.getSession({ query: {} }), limite]);
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (err) {
+        ultimoErro = err;
+        if (tentativa < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 1_500 * (tentativa + 1)));
+        }
+        continue;
+      }
+
+      if (result.error) {
+        ultimoErro = new Error(result.error.message || 'Não foi possível recuperar a sessão');
+        if (tentativa < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 1_500 * (tentativa + 1)));
+        }
+        continue;
+      }
+
+      return result.data?.user ? toAppUser(result.data.user) : null;
     }
 
-    return result.data?.user ? toAppUser(result.data.user) : null;
+    throw ultimoErro instanceof Error
+      ? ultimoErro
+      : new Error('Não foi possível recuperar a sessão');
   }
 
   public static async logout(): Promise<void> {

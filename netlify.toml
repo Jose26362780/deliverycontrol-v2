@@ -8,6 +8,24 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# API na MESMA origem via proxy reverso (cookies first-party).
+#
+# Porquê: com o frontend no Netlify e a API direta no Render, o Safari do
+# iOS (ITP) bloqueia os cookies de terceiros — a sessão pós-login Google
+# perdia-se (state_mismatch / volta ao login) e a app não carregava no iPhone.
+# Proxiar /api/* pelo próprio domínio do Netlify resolve sem CORS nem cookies
+# cross-site. Recomendações associadas (fora deste ficheiro):
+#   - Netlify: NÃO definir VITE_API_URL (o bundle usa /api relativo).
+#   - Render: BETTER_AUTH_URL = origem pública do Netlify, para o callback
+#     do Google passar por este proxy (https://SEU-SITE/api/auth/callback/google
+#     registado no Google Cloud Console).
+#   - Se o serviço Render tiver outra URL pública, ajuste o destino abaixo.
+[[redirects]]
+  from = "/api/*"
+  to = "https://deliverycontrol-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
 # SPA fallback: o app navega por pushState (/dashboard, /entregas, ...).
 # Sem isso, um reload ou redirect externo (ex: callback do Google para
 # /dashboard) cai no "Page not found" do Netlify em vez de carregar o app.

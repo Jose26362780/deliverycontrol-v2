@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from './features/auth/hooks/useAuth';
 import { useAuthStore } from './stores/auth.store';
 import { LoginForm } from './features/auth/components/LoginForm';
@@ -51,6 +51,20 @@ function MainApp() {
 
   useEffect(() => {
     initAuth();
+  }, [initAuth]);
+
+  // iOS/Safari: páginas restauradas do bfcache (voltar do login Google)
+  // não reexecutam os efeitos — sem isto a app ficava no loading.
+  const inicializadoRef = useRef(isInitialized);
+  inicializadoRef.current = isInitialized;
+  useEffect(() => {
+    const aoMostrar = (evento: PageTransitionEvent) => {
+      if (evento.persisted && !inicializadoRef.current) {
+        initAuth();
+      }
+    };
+    window.addEventListener('pageshow', aoMostrar);
+    return () => window.removeEventListener('pageshow', aoMostrar);
   }, [initAuth]);
 
   useEffect(() => {

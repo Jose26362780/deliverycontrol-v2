@@ -30,7 +30,9 @@ services:
         generateValue: true
       - key: BETTER_AUTH_ENABLED
         value: "true"
-      # URL pública DESTA API, ex.: https://deliverycontrol-api.onrender.com
+      # Base URL pública da app (origem do frontend no Netlify), para o
+      # callback do Google passar pelo proxy /api do Netlify e os cookies
+      # serem first-party no Safari/iOS. Ex.: https://deliverycontrol-v2.netlify.app
       - key: BETTER_AUTH_URL
         sync: false
       # URL pública do frontend no Netlify, ex.: https://deliverycontrol-v2.netlify.app

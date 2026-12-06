@@ -2,8 +2,8 @@
  * HTTP API Client configured for DeliveryControl
  */
 
-// Em dev (Vite proxy) e em deploy single-server, mesma origem.
-// Em prod split (Netlify + Render), VITE_API_URL aponta para o backend.
+// Em dev (Vite proxy), no proxy /api do Netlify e em single-server: mesma origem.
+// Sem VITE_API_URL usamos caminho relativo — cookies first-party (iOS/Safari).
 const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
 class ApiClient {
