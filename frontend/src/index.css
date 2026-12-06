@@ -5,3 +5,9 @@ a,
 [role="button"] {
   cursor: pointer;
 }
+
+/* Badge "Powered by Netlify" (injectado pelo Netlify no plano gratuito):
+   ocultar o iframe do badge para todos os visitantes neste domínio. */
+#nl-badge-frame {
+  display: none !important;
+}
