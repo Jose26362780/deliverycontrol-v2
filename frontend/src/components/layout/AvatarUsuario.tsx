@@ -40,7 +40,7 @@ export const AvatarUsuario: React.FC<AvatarUsuarioProps> = ({
         referrerPolicy="no-referrer"
         onError={() => setErro(true)}
         className={cn(
-          'rounded-full object-cover shrink-0 bg-lime-400/20',
+          'rounded-full object-cover shrink-0 border border-lime-400/30 bg-lime-400/20',
           className
         )}
       />
@@ -50,7 +50,7 @@ export const AvatarUsuario: React.FC<AvatarUsuarioProps> = ({
   return (
     <div
       className={cn(
-        'rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center shrink-0 overflow-hidden',
+        'rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center shrink-0 border border-lime-400/30 overflow-hidden',
         className
       )}
       aria-hidden="true"
