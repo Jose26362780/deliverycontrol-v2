@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* User Footer Profile & Logout */}
         <div className="p-4 border-t border-slate-800/80 bg-[#0B1120] space-y-3 shrink-0 max-md:p-3 max-md:space-y-2">
           <div className="flex items-center gap-3 px-2 py-1.5 max-md:py-1">
-            <AvatarUsuario src={user?.image} name={user?.name} fallback="icon" className="w-8 h-8" />
+            <AvatarUsuario src={user?.image} name={user?.name} fallback="icon" className="w-10 h-10" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-white truncate leading-tight">
                 {user?.name || 'Administrador'}

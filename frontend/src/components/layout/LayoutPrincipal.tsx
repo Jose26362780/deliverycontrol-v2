@@ -49,7 +49,7 @@ export const LayoutPrincipal: React.FC<PropriedadesLayoutPrincipal> = ({
             src={user?.image}
             name={user?.name}
             fallback="initial"
-            className="w-7 h-7 text-xs font-bold"
+            className="w-9 h-9 text-sm font-bold"
           />
         </header>
 

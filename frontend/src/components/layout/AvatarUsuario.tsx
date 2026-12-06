@@ -58,7 +58,7 @@ export const AvatarUsuario: React.FC<AvatarUsuarioProps> = ({
       {fallback === 'initial' ? (
         <span>{name?.charAt(0)?.toUpperCase() || 'A'}</span>
       ) : (
-        <UserIcon className="w-4 h-4" />
+        <UserIcon className="w-5 h-5" />
       )}
     </div>
   );
