@@ -55,13 +55,13 @@ export const BarraLateral: React.FC<PropriedadesBarraLateral> = ({
       {/* Barra Lateral sem espaçamento exterior (flush) */}
       <aside
         className={cn(
-          'fixed top-0 left-0 h-screen w-64 bg-[#0B1120] border-r border-slate-800/80 flex flex-col justify-between shrink-0 z-50 transition-transform duration-200 print:hidden select-none',
+          'fixed top-0 left-0 h-dvh md:h-screen w-64 bg-[#0B1120] border-r border-slate-800/80 flex flex-col justify-between shrink-0 z-50 transition-transform duration-200 print:hidden select-none',
           abertoMobile ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         )}
       >
-        <div className="flex flex-col flex-1 overflow-y-auto">
+        <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
           {/* Cabeçalho da Marca */}
-          <div className="p-6 pb-5 flex items-center justify-between">
+          <div className="p-6 pb-5 flex items-center justify-between max-md:p-4 max-md:pb-3">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-lime-400 rounded-xl flex items-center justify-center shadow-md shadow-lime-400/20 shrink-0">
                 <Truck className="w-5 h-5 text-slate-950 stroke-[2.5]" />
@@ -80,12 +80,12 @@ export const BarraLateral: React.FC<PropriedadesBarraLateral> = ({
           </div>
 
           {/* Navegação */}
-          <div className="px-4 py-3">
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2.5">
+          <div className="px-4 py-3 max-md:py-2">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-3 mb-2.5 max-md:mb-1.5">
               MENU
             </p>
 
-            <nav className="space-y-1.5">
+            <nav className="space-y-1.5 max-md:space-y-1">
               {itensMenu.map((item) => {
                 const Icone = item.icone;
                 const estaAtivo = abaAtiva === item.id;
@@ -96,7 +96,7 @@ export const BarraLateral: React.FC<PropriedadesBarraLateral> = ({
                     key={item.id}
                     onClick={() => tratarCliqueItem(item.id)}
                     className={cn(
-                      'w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all duration-150 text-left group',
+                      'w-full flex items-center gap-3 px-3.5 py-3 max-md:py-2.5 rounded-xl text-sm font-medium transition-all duration-150 text-left group',
                       estaAtivo
                         ? 'bg-lime-500/10 text-lime-400 border border-lime-500/30 font-semibold shadow-sm'
                         : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50'
@@ -120,8 +120,8 @@ export const BarraLateral: React.FC<PropriedadesBarraLateral> = ({
         </div>
 
         {/* Rodapé da Barra Lateral */}
-        <div className="p-4 border-t border-slate-800/80 bg-[#0B1120] space-y-3">
-          <div className="flex items-center gap-3 px-2 py-1.5">
+        <div className="p-4 border-t border-slate-800/80 bg-[#0B1120] space-y-3 shrink-0 max-md:p-3 max-md:space-y-2">
+          <div className="flex items-center gap-3 px-2 py-1.5 max-md:py-1">
             <div className="w-8 h-8 rounded-full bg-lime-400/20 text-lime-400 flex items-center justify-center shrink-0 border border-lime-400/30">
               <IconeUsuario className="w-4 h-4" />
             </div>
